@@ -1,0 +1,91 @@
+{
+  "tools": [
+    {
+      "name": "calculate_gross_margin",
+      "description": "Calculate gross margin percentage. Use when user asks about profit margin or gross margin.",
+      "module": "src.business_logic.metrics",
+      "parameters": {
+        "revenue": {"type": "float", "description": "Total revenue"},
+        "cost_of_goods_sold": {"type": "float", "description": "Cost of goods sold (COGS)"}
+      }
+    },
+    {
+      "name": "calculate_net_profit",
+      "description": "Calculate net profit. Use when user asks about overall profit.",
+      "module": "src.business_logic.metrics",
+      "parameters": {
+        "revenue": {"type": "float", "description": "Total revenue"},
+        "total_expenses": {"type": "float", "description": "All expenses including COGS, overhead, etc."}
+      }
+    },
+    {
+      "name": "calculate_acos",
+      "description": "Calculate Advertising Cost of Sales (ACoS). Use for Amazon advertising performance.",
+      "module": "src.business_logic.metrics",
+      "parameters": {
+        "ad_spend": {"type": "float", "description": "Total ad spend"},
+        "ad_sales": {"type": "float", "description": "Sales attributed to ads"}
+      }
+    },
+    {
+      "name": "calculate_roas",
+      "description": "Calculate Return on Ad Spend (ROAS). Alternative to ACoS for ad performance.",
+      "module": "src.business_logic.metrics",
+      "parameters": {
+        "ad_sales": {"type": "float", "description": "Sales attributed to ads"},
+        "ad_spend": {"type": "float", "description": "Total ad spend"}
+      }
+    },
+    {
+      "name": "calculate_conversion_rate",
+      "description": "Calculate conversion rate percentage. Use when user asks about conversion.",
+      "module": "src.business_logic.metrics",
+      "parameters": {
+        "orders": {"type": "int", "description": "Number of orders"},
+        "sessions": {"type": "int", "description": "Number of sessions/visits"}
+      }
+    },
+    {
+      "name": "calculate_sales_growth",
+      "description": "Calculate period-over-period sales growth percentage.",
+      "module": "src.business_logic.metrics",
+      "parameters": {
+        "current_period": {"type": "float", "description": "Current period sales"},
+        "previous_period": {"type": "float", "description": "Previous period sales"}
+      }
+    },
+    {
+      "name": "is_low_stock",
+      "description": "Check if a product is running low on stock.",
+      "module": "src.business_logic.inventory_rules",
+      "parameters": {
+        "current_quantity": {"type": "int", "description": "Current stock quantity"},
+        "threshold": {"type": "int", "description": "Low stock threshold (default 10)", "optional": true}
+      }
+    },
+    {
+      "name": "get_reorder_recommendation",
+      "description": "Generate reorder recommendation based on current stock and sales velocity.",
+      "module": "src.business_logic.inventory_rules",
+      "parameters": {
+        "current_quantity": {"type": "int", "description": "Current stock quantity"},
+        "daily_sales_rate": {"type": "float", "description": "Average daily sales"},
+        "lead_time_days": {"type": "int", "description": "Supplier lead time (default 7)", "optional": true}
+      }
+    },
+    {
+      "name": "execute_sql",
+      "description": "Execute a SQL query against the e-commerce database. Use for data retrieval.",
+      "module": "src.utils.database",
+      "parameters": {
+        "query": {"type": "string", "description": "SQL SELECT query to execute"}
+      }
+    }
+  ],
+  "database_schema": {
+    "products": ["product_id", "name", "category", "price", "cost", "stock_quantity"],
+    "sales": ["sale_id", "product_id", "quantity", "revenue", "sale_date"],
+    "customers": ["customer_id", "name", "email", "created_at"],
+    "advertising": ["ad_id", "product_id", "spend", "impressions", "clicks", "sales", "date"]
+  }
+}

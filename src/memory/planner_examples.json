@@ -1,0 +1,91 @@
+{
+    "examples": [
+        {
+            "query": "What were the total sales yesterday?",
+            "thinking": "User wants a specific data point (total sales) for a specific time (yesterday). This is a data retrieval task.",
+            "plan": [
+                {
+                    "tool": "execute_sql",
+                    "parameters": {
+                        "query": "SELECT SUM(revenue) as total_sales FROM sales WHERE sale_date = date('now', '-1 day')"
+                    }
+                }
+            ]
+        },
+        {
+            "query": "How is my monthly sales doing year over year?",
+            "thinking": "User wants to compare current month sales to the same month last year. Need to: 1) Get current month sales, 2) Get same month last year, 3) Calculate growth.",
+            "plan": [
+                {
+                    "tool": "execute_sql",
+                    "parameters": {
+                        "query": "SELECT SUM(revenue) as current_sales FROM sales WHERE strftime('%Y-%m', sale_date) = strftime('%Y-%m', 'now')"
+                    }
+                },
+                {
+                    "tool": "execute_sql",
+                    "parameters": {
+                        "query": "SELECT SUM(revenue) as last_year_sales FROM sales WHERE strftime('%Y-%m', sale_date) = strftime('%Y-%m', 'now', '-1 year')"
+                    }
+                },
+                {
+                    "tool": "calculate_sales_growth",
+                    "parameters": {
+                        "current_period": "$result_1.current_sales",
+                        "previous_period": "$result_2.last_year_sales"
+                    }
+                }
+            ]
+        },
+        {
+            "query": "What is my gross margin for Electronics category?",
+            "thinking": "Need to: 1) Get total revenue for Electronics, 2) Get total COGS for Electronics, 3) Calculate margin.",
+            "plan": [
+                {
+                    "tool": "execute_sql",
+                    "parameters": {
+                        "query": "SELECT SUM(s.revenue) as revenue, SUM(s.quantity * p.cost) as cogs FROM sales s JOIN products p ON s.product_id = p.product_id WHERE p.category = 'Electronics'"
+                    }
+                },
+                {
+                    "tool": "calculate_gross_margin",
+                    "parameters": {
+                        "revenue": "$result_1.revenue",
+                        "cost_of_goods_sold": "$result_1.cogs"
+                    }
+                }
+            ]
+        },
+        {
+            "query": "Which products are running low on stock?",
+            "thinking": "Need to check stock levels for all products and identify those below threshold.",
+            "plan": [
+                {
+                    "tool": "execute_sql",
+                    "parameters": {
+                        "query": "SELECT product_id, name, stock_quantity FROM products WHERE stock_quantity <= 10 ORDER BY stock_quantity ASC"
+                    }
+                }
+            ]
+        },
+        {
+            "query": "What's my advertising ROAS for last week?",
+            "thinking": "Need to: 1) Get ad spend and ad sales for last week, 2) Calculate ROAS.",
+            "plan": [
+                {
+                    "tool": "execute_sql",
+                    "parameters": {
+                        "query": "SELECT SUM(spend) as total_spend, SUM(sales) as total_sales FROM advertising WHERE date >= date('now', '-7 days')"
+                    }
+                },
+                {
+                    "tool": "calculate_roas",
+                    "parameters": {
+                        "ad_sales": "$result_1.total_sales",
+                        "ad_spend": "$result_1.total_spend"
+                    }
+                }
+            ]
+        }
+    ]
+}
